@@ -1,37 +1,30 @@
-"""The Funniest Excuse for Oversleeping.
-
-Writes the one-line excuse to /output/entry.txt.
-"""
+"""Deliver one morning-after alibi, blanket negotiations included."""
 
 import os
 
-LINE = (
-    "My alarm went off at 6, I negotiated a ceasefire, and somehow "
-    "woke up at 9 as a hostage of my own blanket."
-)
+LINE = "My alarm went off at 6, I negotiated a ceasefire, and somehow woke up at 9 as a hostage of my own blanket."
 MAX_CHARS = 120
-OUTPUT_PATH = "/output/entry.txt"
 
 
-def validate(line):
-    """Enforce the bounty gates: length, a single line, no edge whitespace."""
-    if not 1 <= len(line) <= MAX_CHARS:
-        raise ValueError(f"line is {len(line)} chars, must be 1..{MAX_CHARS}")
-    if "\n" in line or "\r" in line:
-        raise ValueError("line must be a single line")
-    if line != line.strip():
-        raise ValueError("line must not have leading/trailing whitespace")
+def vet_alibi(candidate: str) -> None:
+    """Keep the excuse short, single-line, and neatly trimmed."""
+    if not 1 <= len(candidate) <= MAX_CHARS:
+        raise ValueError(f"excuse must fit 1..{MAX_CHARS} characters")
+    if "\n" in candidate or "\r" in candidate:
+        raise ValueError("excuse must not spill onto another line")
+    if candidate != candidate.strip():
+        raise ValueError("excuse must not start or end with whitespace")
 
 
-def main():
-    validate(LINE)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as fh:
-        fh.write(LINE)
-    with open(OUTPUT_PATH, "rb") as fh:
-        written = fh.read()
-    if written != LINE.encode("utf-8"):
-        raise ValueError("read-back mismatch: file on disk differs from LINE")
+def main() -> None:
+    vet_alibi(LINE)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as stream:
+        stream.write(LINE)
+    with open("/output/entry.txt", encoding="utf-8") as stream:
+        reread = stream.read()
+    if reread != LINE:
+        raise RuntimeError("written excuse does not match LINE")
     print(LINE)
 
 
